@@ -12,4 +12,4 @@ jobs:
       issues: write
       pull-requests: write
     uses: launchbynttdata/launch-workflows/.github/workflows/reusable-pr-label-by-branch.yml@0.14.2
-    secrets: inherit  # pragma: allowlist secret
+    secrets: inherit # pragma: allowlist secret

@@ -16,4 +16,4 @@ jobs:
       contents: read
       id-token: write
     uses: launchbynttdata/launch-workflows/.github/workflows/reusable-terraform-check-azure.yml@0.14.2
-    secrets: inherit  # pragma: allowlist secret
+    secrets: inherit # pragma: allowlist secret

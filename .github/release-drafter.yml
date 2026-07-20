@@ -1,10 +1,14 @@
+---
 name-template: "$RESOLVED_VERSION"
 tag-template: "$RESOLVED_VERSION"
 template: |
   # Changelog
+
   $CHANGES
+
   ---
-  See details of [all code changes](...)
+
+  See details of [all code changes](https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_VERSION) since previous release.
 
 categories:
   - title: ":warning: Breaking Changes"
@@ -29,11 +33,17 @@ autolabeler:
     branch:
       - '/(patch|bug|fix|chore)\/.+/'
 
+change-template: "- $TITLE @$AUTHOR (#$NUMBER)"
+
 version-resolver:
   major:
-    labels: ["major"]
+    labels:
+      - "major"
   minor:
-    labels: ["minor"]
+    labels:
+      - "minor"
   patch:
-    labels: ["patch", "dependencies"]
+    labels:
+      - "patch"
+      - "dependencies"
   default: patch
