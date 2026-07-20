@@ -1,0 +1,11 @@
+# These owners will be the default owners for everything in the repo
+* @launchbynttdata/terraform-modules
+
+# Documentation
+*.md @launchbynttdata/terraform-modules
+
+# Terraform code
+*.tf @launchbynttdata/terraform-modules
+
+# GitHub configuration
+.github/ @launchbynttdata/terraform-modules

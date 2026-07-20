@@ -1,0 +1,15 @@
+# LCAF Environment Configuration
+# This file is used to configure local LCAF development environment
+# Uncomment and modify values as needed for your setup
+
+# REPO_MANIFESTS_URL="https://github.com/launchbynttdata/launch-common-automation-framework.git"
+# REPO_BRANCH="refs/tags/1.8.1"
+# REPO_MANIFEST="manifests/terraform_modules/seed/manifest.xml"
+
+# GITBASE="https://github.com/launchbynttdata/"
+# GITREV="main"
+
+# Disable Terraform state locking on Windows/WSL (NTFS does not support fcntl file locking)
+export TF_CLI_ARGS_plan=-lock=false
+export TF_CLI_ARGS_apply=-lock=false
+export TF_CLI_ARGS_destroy=-lock=false
