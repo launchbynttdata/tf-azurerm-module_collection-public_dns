@@ -25,6 +25,8 @@ const (
 	infraTFVarFileNameDefault        = "test.tfvars"
 )
 
+// TestPublicDNSCollectionModule runs functional tests that verify the module creates
+// and destroys resources correctly. This test exercises create, read, and delete operations.
 func TestPublicDNSCollectionModule(t *testing.T) {
 
 	ctx := types.CreateTestContextBuilder().

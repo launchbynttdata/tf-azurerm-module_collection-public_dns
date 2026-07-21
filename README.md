@@ -258,12 +258,9 @@ map(object({
 ## Supported DNS Record Types
 
 - **A**: IPv4 address record
-- **AAAA**: IPv6 address record
 - **CNAME**: Canonical name record
-- **MX**: Mail exchange record
 - **NS**: Name server record
 - **TXT**: Text record
-- **SRV**: Service record
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -272,12 +269,16 @@ map(object({
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5.0 |
 | <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 3.77, < 5.0 |
 
+## Providers
+
+No providers.
+
 ## Modules
 
 | Name | Source | Version |
 |------|--------|---------|
-| <a name="module_public_dns_records"></a> [public\_dns\_records](#module\_public\_dns\_records) | terraform.registry.launch.nttdata.com/module_primitive/public_dns_records/azurerm | ~> 1.1 |
 | <a name="module_public_dns_zones"></a> [public\_dns\_zones](#module\_public\_dns\_zones) | terraform.registry.launch.nttdata.com/module_primitive/dns_zone/azurerm | ~> 1.1 |
+| <a name="module_public_dns_records"></a> [public\_dns\_records](#module\_public\_dns\_records) | terraform.registry.launch.nttdata.com/module_primitive/public_dns_records/azurerm | ~> 1.1 |
 
 ## Resources
 

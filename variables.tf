@@ -42,4 +42,18 @@ variable "dns_zones" {
     })), {})
   }))
   default = {}
+
+  validation {
+    condition = alltrue([
+      for zone in var.dns_zones : length(zone.zone_name) > 0
+    ])
+    error_message = "Each zone_name must not be empty."
+  }
+
+  validation {
+    condition = alltrue([
+      for zone in var.dns_zones : length(zone.resource_group_name) > 0
+    ])
+    error_message = "Each resource_group_name must not be empty."
+  }
 }
