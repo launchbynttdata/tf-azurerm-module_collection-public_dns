@@ -11,7 +11,13 @@ import (
 	"github.com/gruntwork-io/terratest/modules/terraform"
 	"github.com/launchbynttdata/lcaf-component-terratest/types"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
+
+var expectedZoneNames = map[string]string{
+	"test_parent":    "example.test",
+	"test_subdomain": "test.example.test",
+}
 
 func TestComposableComplete(t *testing.T, ctx types.TestContext) {
 	subscriptionID := os.Getenv("ARM_SUBSCRIPTION_ID")
@@ -34,23 +40,32 @@ func TestComposableComplete(t *testing.T, ctx types.TestContext) {
 
 	t.Run("DNSZonesExist", func(t *testing.T) {
 		zoneIds := terraform.OutputMap(t, ctx.TerratestTerraformOptions(), "zone_ids")
-		assert.Greater(t, len(zoneIds), 0, "At least one DNS zone should be created")
+		require.Equal(t, len(expectedZoneNames), len(zoneIds), "The created zone count should match the test input")
 
-		for zoneKey, zoneID := range zoneIds {
-			assert.Equal(t, true, len(zoneID) > 0, "Zone ID for %s should not be empty", zoneKey)
+		for zoneKey, expectedZoneName := range expectedZoneNames {
+			zoneID, ok := zoneIds[zoneKey]
+			require.True(t, ok, "Expected output key %s in zone_ids", zoneKey)
+			require.NotEmpty(t, zoneID, "Zone ID for %s should not be empty", zoneKey)
+
+			resourceGroupName, zoneName := parseZoneID(zoneID)
+			assert.NotEmpty(t, resourceGroupName, "Resource group should be parseable from zone ID for %s", zoneKey)
+			assert.Equal(t, expectedZoneName, zoneName, "Zone name for %s should match expected value", zoneKey)
 			validateDNSZoneExists(t, dnsZonesClient, zoneID)
 		}
 	})
 
 	t.Run("DNSZoneNameServersValid", func(t *testing.T) {
 		zoneNameServers := terraform.OutputMap(t, ctx.TerratestTerraformOptions(), "zone_name_servers")
-		assert.Greater(t, len(zoneNameServers), 0, "At least one DNS zone should have name servers")
+		require.Equal(t, len(expectedZoneNames), len(zoneNameServers), "Every expected zone should have name servers")
 
-		for zoneKey, nameServersJSON := range zoneNameServers {
-			assert.NotEmpty(t, nameServersJSON, "Zone %s should have name servers", zoneKey)
-			// zone_name_servers output is map(list(string)); OutputMap returns the list as a JSON string
-			// Azure DNS name servers follow the pattern: ns{1-4}-{number}.azure-dns.{tld}
-			assert.Equal(t, true, len(nameServersJSON) > 0, "Zone %s name servers should be present", zoneKey)
+		azureDNSRegex := regexp.MustCompile(`ns[1-4]-[0-9]+\.azure-dns\.(com|net|org|info)`)
+
+		for zoneKey := range expectedZoneNames {
+			nameServersJSON, ok := zoneNameServers[zoneKey]
+			require.True(t, ok, "Expected output key %s in zone_name_servers", zoneKey)
+			require.NotEmpty(t, nameServersJSON, "Zone %s should have at least one name server", zoneKey)
+			assert.Contains(t, nameServersJSON, "azure-dns", "Zone %s should contain Azure DNS name servers", zoneKey)
+			assert.True(t, azureDNSRegex.MatchString(nameServersJSON), "Zone %s should contain expected Azure DNS NS pattern, got: %s", zoneKey, nameServersJSON)
 		}
 	})
 }
@@ -78,12 +93,18 @@ func TestComposableCompleteReadOnly(t *testing.T, ctx types.TestContext) {
 
 	t.Run("VerifyDNSZonesExist", func(t *testing.T) {
 		zoneIds := terraform.OutputMap(t, ctx.TerratestTerraformOptions(), "zone_ids")
-		assert.Greater(t, len(zoneIds), 0, "At least one DNS zone should be created")
+		require.Equal(t, len(expectedZoneNames), len(zoneIds), "The created zone count should match the test input")
 
-		for zoneKey, zoneID := range zoneIds {
-			assert.NotEmpty(t, zoneID, "Zone ID for %s should not be empty", zoneKey)
-			// Use Get to read the zone without modifying it
+		for zoneKey, expectedZoneName := range expectedZoneNames {
+			zoneID, ok := zoneIds[zoneKey]
+			require.True(t, ok, "Expected output key %s in zone_ids", zoneKey)
+			require.NotEmpty(t, zoneID, "Zone ID for %s should not be empty", zoneKey)
+
 			resourceGroupName, zoneName := parseZoneID(zoneID)
+			assert.NotEmpty(t, resourceGroupName, "Resource group should be parseable from zone ID for %s", zoneKey)
+			assert.Equal(t, expectedZoneName, zoneName, "Zone name for %s should match expected value", zoneKey)
+
+			// Use Get to read the zone without modifying it
 			if resourceGroupName != "" && zoneName != "" {
 				zone, err := dnsZonesClient.Get(context.Background(), resourceGroupName, zoneName, nil)
 				assert.NoError(t, err, "Should be able to read DNS zone %s", zoneName)
@@ -94,11 +115,16 @@ func TestComposableCompleteReadOnly(t *testing.T, ctx types.TestContext) {
 
 	t.Run("VerifyDNSZoneNameServersAssigned", func(t *testing.T) {
 		zoneNameServers := terraform.OutputMap(t, ctx.TerratestTerraformOptions(), "zone_name_servers")
-		assert.Greater(t, len(zoneNameServers), 0, "At least one DNS zone should have name servers")
+		require.Equal(t, len(expectedZoneNames), len(zoneNameServers), "Every expected zone should have name servers")
 
-		for zoneKey, nameServersJSON := range zoneNameServers {
-			// Validate that name servers JSON is not empty and contains expected format
+		azureDNSRegex := regexp.MustCompile(`ns[1-4]-[0-9]+\.azure-dns\.(com|net|org|info)`)
+
+		for zoneKey := range expectedZoneNames {
+			nameServersJSON, ok := zoneNameServers[zoneKey]
+			require.True(t, ok, "Expected output key %s in zone_name_servers", zoneKey)
 			assert.NotEmpty(t, nameServersJSON, "Zone %s should have name servers data", zoneKey)
+			assert.Contains(t, nameServersJSON, "azure-dns", "Zone %s should contain Azure DNS name servers", zoneKey)
+			assert.True(t, azureDNSRegex.MatchString(nameServersJSON), "Zone %s should contain expected Azure DNS NS pattern, got: %s", zoneKey, nameServersJSON)
 		}
 	})
 

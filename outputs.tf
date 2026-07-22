@@ -23,3 +23,43 @@ output "zone_name_servers" {
     for key, zone in module.public_dns_zones : key => zone.name_servers[0]
   }
 }
+
+output "a_record_ids" {
+  description = "Map of generated A record key to DNS record ID"
+  value       = module.public_dns_records.a_record_ids
+}
+
+output "a_record_fqdns" {
+  description = "Map of generated A record key to DNS record FQDN"
+  value       = module.public_dns_records.a_record_fqdns
+}
+
+output "cname_record_ids" {
+  description = "Map of generated CNAME record key to DNS record ID"
+  value       = module.public_dns_records.cname_record_ids
+}
+
+output "cname_record_fqdns" {
+  description = "Map of generated CNAME record key to DNS record FQDN"
+  value       = module.public_dns_records.cname_record_fqdns
+}
+
+output "ns_record_ids" {
+  description = "Map of generated NS record key to DNS record ID"
+  value       = module.public_dns_records.ns_record_ids
+}
+
+output "ns_record_fqdns" {
+  description = "Map of generated NS record key to DNS record FQDN"
+  value       = module.public_dns_records.ns_record_fqdns
+}
+
+output "txt_record_ids" {
+  description = "Map of generated TXT record key to DNS record ID"
+  value       = module.public_dns_records.txt_record_ids
+}
+
+output "txt_record_fqdns" {
+  description = "Map of generated TXT record key to DNS record FQDN"
+  value       = module.public_dns_records.txt_record_fqdns
+}

@@ -296,4 +296,12 @@ No resources.
 |------|-------------|
 | <a name="output_zone_ids"></a> [zone\_ids](#output\_zone\_ids) | Map of zone key to zone resource ID |
 | <a name="output_zone_name_servers"></a> [zone\_name\_servers](#output\_zone\_name\_servers) | Map of zone key to list of name servers assigned by Azure |
+| <a name="output_a_record_ids"></a> [a\_record\_ids](#output\_a\_record\_ids) | Map of generated A record key to DNS record ID |
+| <a name="output_a_record_fqdns"></a> [a\_record\_fqdns](#output\_a\_record\_fqdns) | Map of generated A record key to DNS record FQDN |
+| <a name="output_cname_record_ids"></a> [cname\_record\_ids](#output\_cname\_record\_ids) | Map of generated CNAME record key to DNS record ID |
+| <a name="output_cname_record_fqdns"></a> [cname\_record\_fqdns](#output\_cname\_record\_fqdns) | Map of generated CNAME record key to DNS record FQDN |
+| <a name="output_ns_record_ids"></a> [ns\_record\_ids](#output\_ns\_record\_ids) | Map of generated NS record key to DNS record ID |
+| <a name="output_ns_record_fqdns"></a> [ns\_record\_fqdns](#output\_ns\_record\_fqdns) | Map of generated NS record key to DNS record FQDN |
+| <a name="output_txt_record_ids"></a> [txt\_record\_ids](#output\_txt\_record\_ids) | Map of generated TXT record key to DNS record ID |
+| <a name="output_txt_record_fqdns"></a> [txt\_record\_fqdns](#output\_txt\_record\_fqdns) | Map of generated TXT record key to DNS record FQDN |
 <!-- END_TF_DOCS -->
