@@ -53,19 +53,34 @@ module "public_dns_records" {
     }
   ]...)
 
-  ns_records = merge([
-    for zone_key, zone in var.dns_zones : {
-      for record_key, record in zone.ns_records :
-      "${zone_key}-${record_key}" => {
-        name                = record.name
-        resource_group_name = zone.resource_group_name
-        zone_name           = zone.zone_name
-        ttl                 = record.ttl
-        records             = record.records
-        tags                = record.tags
+  ns_records = merge(
+    merge([
+      for zone_key, zone in var.dns_zones : {
+        for record_key, record in zone.ns_records :
+        "${zone_key}-${record_key}" => {
+          name                = record.name
+          resource_group_name = zone.resource_group_name
+          zone_name           = zone.zone_name
+          ttl                 = record.ttl
+          records             = record.records
+          tags                = record.tags
+        }
       }
-    }
-  ]...)
+    ]...),
+    merge([
+      for zone_key, zone in var.dns_zones : {
+        for record_key, record in zone.delegated_ns_records :
+        "${zone_key}-${record_key}" => {
+          name                = record.name
+          resource_group_name = zone.resource_group_name
+          zone_name           = zone.zone_name
+          ttl                 = record.ttl
+          records             = module.public_dns_zones[record.zone_key].name_servers[0]
+          tags                = record.tags
+        }
+      }
+    ]...)
+  )
 
   txt_records = merge([
     for zone_key, zone in var.dns_zones : {

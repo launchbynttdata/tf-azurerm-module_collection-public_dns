@@ -34,6 +34,12 @@ variable "dns_zones" {
       records = list(string)
       tags    = optional(map(string))
     })), {})
+    delegated_ns_records = optional(map(object({
+      name     = string
+      zone_key = string
+      ttl      = optional(number, 3600)
+      tags     = optional(map(string))
+    })), {})
     txt_records = optional(map(object({
       name    = string
       ttl     = optional(number, 300)
@@ -146,6 +152,16 @@ variable "dns_zones" {
   validation {
     condition = alltrue(flatten([
       for zone in var.dns_zones : [
+        for _, record in zone.delegated_ns_records :
+        length(record.name) > 0 && length(record.name) <= 255 && !can(regex("\\s", record.name))
+      ]
+    ]))
+    error_message = "Each delegated NS record name must be 1-255 characters and must not contain whitespace."
+  }
+
+  validation {
+    condition = alltrue(flatten([
+      for zone in var.dns_zones : [
         for _, record in zone.txt_records :
         length(record.name) > 0 && length(record.name) <= 255 && !can(regex("\\s", record.name))
       ]
@@ -181,6 +197,26 @@ variable "dns_zones" {
       ]
     ]))
     error_message = "Each NS record must include at least one non-empty name server value."
+  }
+
+  validation {
+    condition = alltrue(flatten([
+      for zone in var.dns_zones : [
+        for _, record in zone.delegated_ns_records :
+        contains(keys(var.dns_zones), record.zone_key)
+      ]
+    ]))
+    error_message = "Each delegated NS record zone_key must refer to a defined zone key."
+  }
+
+  validation {
+    condition = alltrue(flatten([
+      for zone in var.dns_zones : [
+        for _, record in zone.delegated_ns_records :
+        record.ttl >= 1 && record.ttl <= 2147483647
+      ]
+    ]))
+    error_message = "Each delegated NS record TTL must be between 1 and 2147483647."
   }
 
   validation {

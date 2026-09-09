@@ -6,6 +6,8 @@ Terraform collection module for Azure Public DNS zones and DNS records using `az
 
 This module orchestrates the creation of Azure Public DNS zones and DNS records. It provides a convenient way to manage multiple DNS zones and their associated records through a single module invocation by composing multiple LCAF primitives.
 
+When you need a parent zone to delegate a child zone in the same plan, use `delegated_ns_records` on the parent zone. The module will read the child zone's Azure-assigned name servers and create the NS record automatically.
+
 ## Pre-Commit hooks
 
 [.pre-commit-config.yaml](.pre-commit-config.yaml) file defines certain `pre-commit` hooks that are relevant to terraform, golang and common linting tasks. There are no custom hooks added.
@@ -114,9 +116,10 @@ module "public_dns" {
   source  = "terraform.registry.launch.nttdata.com/module_collection/public_dns/azurerm"
   version = "~> 1.0"
 
-  dns_zones_config = {
+  dns_zones = {
     primary = {
-      zone_name = "example.com"
+      zone_name           = "example.com"
+      resource_group_name = "example-rg"
       a_records = {
         root = {
           name    = "@"
@@ -149,9 +152,10 @@ module "public_dns" {
   source  = "terraform.registry.launch.nttdata.com/module_collection/public_dns/azurerm"
   version = "~> 1.0"
 
-  dns_zones_config = {
+  dns_zones = {
     primary = {
-      zone_name = "example.com"
+      zone_name           = "example.com"
+      resource_group_name = "example-rg"
       a_records = {
         root = {
           name    = "@"
@@ -181,7 +185,8 @@ module "public_dns" {
       }
     }
     secondary = {
-      zone_name = "example.org"
+      zone_name           = "example.org"
+      resource_group_name = "example-rg"
       a_records = {
         root = {
           name    = "@"
@@ -204,14 +209,15 @@ module "public_dns" {
 
 ## Input Variables
 
-### `dns_zones_config`
+### `dns_zones`
 
 **Description**: Map of Azure Public DNS zones with their configuration and records
 
 **Type**:
 ```hcl
 map(object({
-  zone_name = string
+  zone_name           = string
+  resource_group_name = string
   a_records = optional(map(object({
     name    = string
     ttl     = optional(number, 300)
@@ -288,7 +294,7 @@ No resources.
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_dns_zones"></a> [dns\_zones](#input\_dns\_zones) | Map of Azure Public DNS zones with their configuration and records | <pre>map(object({<br/>    zone_name           = string<br/>    resource_group_name = string<br/>    tags                = optional(map(string), {})<br/>    a_records = optional(map(object({<br/>      name    = string<br/>      ttl     = optional(number, 300)<br/>      records = list(string)<br/>      tags    = optional(map(string))<br/>    })), {})<br/>    cname_records = optional(map(object({<br/>      name   = string<br/>      ttl    = optional(number, 300)<br/>      record = optional(string)<br/>      tags   = optional(map(string))<br/>    })), {})<br/>    ns_records = optional(map(object({<br/>      name    = string<br/>      ttl     = optional(number, 3600)<br/>      records = list(string)<br/>      tags    = optional(map(string))<br/>    })), {})<br/>    txt_records = optional(map(object({<br/>      name    = string<br/>      ttl     = optional(number, 300)<br/>      records = list(string)<br/>      tags    = optional(map(string))<br/>    })), {})<br/>  }))</pre> | `{}` | no |
+| <a name="input_dns_zones"></a> [dns\_zones](#input\_dns\_zones) | Map of Azure Public DNS zones with their configuration and records | <pre>map(object({<br/>    zone_name           = string<br/>    resource_group_name = string<br/>    tags                = optional(map(string), {})<br/>    a_records = optional(map(object({<br/>      name    = string<br/>      ttl     = optional(number, 300)<br/>      records = list(string)<br/>      tags    = optional(map(string))<br/>    })), {})<br/>    cname_records = optional(map(object({<br/>      name   = string<br/>      ttl    = optional(number, 300)<br/>      record = optional(string)<br/>      tags   = optional(map(string))<br/>    })), {})<br/>    ns_records = optional(map(object({<br/>      name    = string<br/>      ttl     = optional(number, 3600)<br/>      records = list(string)<br/>      tags    = optional(map(string))<br/>    })), {})<br/>    delegated_ns_records = optional(map(object({<br/>      name     = string<br/>      zone_key = string<br/>      ttl      = optional(number, 3600)<br/>      tags     = optional(map(string))<br/>    })), {})<br/>    txt_records = optional(map(object({<br/>      name    = string<br/>      ttl     = optional(number, 300)<br/>      records = list(string)<br/>      tags    = optional(map(string))<br/>    })), {})<br/>  }))</pre> | `{}` | no |
 
 ## Outputs
 
